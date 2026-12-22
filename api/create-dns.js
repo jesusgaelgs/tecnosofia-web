@@ -2,6 +2,7 @@
 // Vercel Serverless Function — Node.js
 // Dependencias: npm install resend
 import { Resend } from 'resend';
+import { esReservado } from './_reservados.js';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -28,6 +29,10 @@ export default async function handler(req, res) {
     // Solo letras, números y guiones; entre 3 y 30 chars
     if (!/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(subdomain)) {
         return res.status(400).json({ success: false, error: 'Nombre de subdominio inválido.' });
+    }
+
+    if (esReservado(subdomain)) {
+        return res.status(400).json({ success: false, error: 'Ese nombre está reservado. Elige otro.' });
     }
 
     // El target debe terminar en .vercel.app

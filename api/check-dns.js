@@ -1,7 +1,9 @@
 // /api/check-dns?subdomain=x → { available }. Solo consulta; create-dns sigue rechazando duplicados.
+import { esReservado } from './_reservados.js';
+
 export default async function handler(req, res) {
     const sub = String(req.query?.subdomain ?? '').toLowerCase();
-    if (!/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(sub)) {
+    if (!/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(sub) || esReservado(sub)) {
         return res.status(200).json({ available: false });
     }
     try {
